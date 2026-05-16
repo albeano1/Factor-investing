@@ -1,0 +1,46 @@
+# Short demo: few large stocks, bounded dates (full S&P500 uses default.yaml)
+
+start_date: "2018-01-01"
+end_date: "2023-12-31"
+
+cache_dir: "artifacts/cache"
+output_dir: "artifacts/demo_run"
+
+universe:
+  source: "tickers_file"
+  tickers_file: "data/demo_tickers.txt"
+  membership_csv: null
+
+data:
+  price_batch_size: 25
+  fundamentals_lag_days: 75
+  earnings_window_pre: 2
+  earnings_window_post: 2
+  skip_earnings_car: true
+
+factors:
+  momentum_lookback_long: 252
+  momentum_skip_recent: 21
+  reversal_lookback: 21
+  vol_lookback: 60
+  winsor_std: 3.0
+  alt_data_csv: null
+
+research:
+  rebalance: "ME"
+  forward_horizons: [21, 42, 63]
+  ic_method: "spearman"
+
+backtest:
+  n_quantiles: 5
+  long_quantile: 5
+  short_quantile: 1
+  weighting: "equal"
+  cost_bps_per_1_turnover: 10.0
+
+validation:
+  walk_forward_train_months: 24
+  walk_forward_test_months: 6
+  embargo_days: 21
+
+random_seed: 42

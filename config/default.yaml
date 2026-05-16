@@ -1,0 +1,57 @@
+# Default research configuration (override via CLI --config)
+
+start_date: "2015-01-01"
+end_date: null  # null = today
+
+# Where to store downloads and run outputs
+cache_dir: "artifacts/cache"
+output_dir: "artifacts"
+
+# Universe: wikipedia uses current S&P 500 list (see METHODOLOGY.md for bias notes)
+universe:
+  source: "wikipedia"  # wikipedia | tickers_file
+  tickers_file: null   # path to newline-separated tickers if source=tickers_file
+  membership_csv: null # optional PIT panel: date,ticker,in_universe — see docs/MEMBERSHIP_PIT.md
+  absent_ticker_default_in: true  # if ticker never appears in membership CSV, keep (true) or drop (false)
+
+data:
+  price_batch_size: 50
+  fundamentals_lag_days: 75
+  earnings_window_pre: 2
+  earnings_window_post: 2
+  skip_earnings_car: false  # set true for faster runs without earnings proxy
+  earnings_tickers_file: null  # optional newline list; intersect with universe for CAR downloads
+  earnings_max_tickers: null    # optional cap after file filter (sorted tickers)
+
+factors:
+  momentum_lookback_long: 252
+  momentum_skip_recent: 21
+  reversal_lookback: 21
+  vol_lookback: 60
+  winsor_std: 3.0
+  alt_data_csv: null  # optional path: date,ticker,<feature columns>
+
+research:
+  rebalance: "ME"  # month-end (pandas >=2.2)
+  forward_horizons: [21, 42, 63]  # trading days for IC decay / forward returns
+  ic_method: "spearman"
+  multiple_testing_enable: true
+  multiple_testing_alpha_bh: 0.1
+  multiple_testing_alpha_bonf: 0.05
+
+backtest:
+  n_quantiles: 5
+  long_quantile: 5   # 1=lowest factor, 5=highest for ascending good factors
+  short_quantile: 1
+  weighting: "equal"  # equal | value (value = weight by 1/vol proxy not implemented -> equal)
+  cost_bps_per_1_turnover: 10.0  # applied as: turnover * (bps/10000) per rebalance period
+
+validation:
+  walk_forward_train_months: 36
+  walk_forward_test_months: 6
+  embargo_days: 21  # gap between train end and test start (label horizon alignment)
+  walk_forward_step_rebalances: 0   # >0 rolls anchor for more folds; see config/research_rich.yaml
+  walk_forward_max_windows: null    # cap folds when stepping (null = unlimited)
+  purged_cv_n_splits: 0             # >=2 emits purged_cv_folds summary for ML-style workflows
+
+random_seed: 42

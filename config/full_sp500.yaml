@@ -1,0 +1,56 @@
+# Full S&P 500 (Wikipedia constituents). Bounded dates keep runtime finite.
+# Earnings CAR skipped at this scale (500 names); enable in a smaller universe if needed.
+
+start_date: "2015-01-01"
+end_date: "2024-12-31"
+
+cache_dir: "artifacts/cache"
+output_dir: "artifacts/full_sp500"
+
+universe:
+  source: "wikipedia"
+  tickers_file: null
+  membership_csv: null
+  absent_ticker_default_in: true
+
+data:
+  price_batch_size: 40
+  fundamentals_lag_days: 75
+  earnings_window_pre: 2
+  earnings_window_post: 2
+  skip_earnings_car: true
+  earnings_tickers_file: null
+  earnings_max_tickers: null
+
+factors:
+  momentum_lookback_long: 252
+  momentum_skip_recent: 21
+  reversal_lookback: 21
+  vol_lookback: 60
+  winsor_std: 3.0
+  alt_data_csv: null
+
+research:
+  rebalance: "ME"
+  forward_horizons: [21, 42, 63]
+  ic_method: "spearman"
+  multiple_testing_enable: true
+  multiple_testing_alpha_bh: 0.1
+  multiple_testing_alpha_bonf: 0.05
+
+backtest:
+  n_quantiles: 5
+  long_quantile: 5
+  short_quantile: 1
+  weighting: "equal"
+  cost_bps_per_1_turnover: 10.0
+
+validation:
+  walk_forward_train_months: 36
+  walk_forward_test_months: 6
+  embargo_days: 21
+  walk_forward_step_rebalances: 0
+  walk_forward_max_windows: null
+  purged_cv_n_splits: 0
+
+random_seed: 42
